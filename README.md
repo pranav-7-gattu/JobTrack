@@ -195,12 +195,12 @@ Never commit `.env` files. Copy the provided `.env.example` templates and replac
 | `DB_SSL` | No | Optional override (`true` / `false`); auto-enabled for `neon.tech` or `sslmode=require` |
 | `JWT_SECRET` | Yes | Secret used to sign JWTs (minimum 16 chars; 32+ random characters recommended) |
 | `JWT_EXPIRES_IN` | No | Token lifetime (default: `7d`) |
-| `FRONTEND_URL` | Yes | Allowed CORS origin(s), comma-separated (e.g., `http://localhost:5173`) |
+| `FRONTEND_URL` | Yes | Exact allowed CORS origin(s), comma-separated (e.g., `http://localhost:5173`) |
 
 ### Frontend (`frontend/.env` from `frontend/.env.example`)
 | Variable | Required | Description |
 | :--- | :--- | :--- |
-| `VITE_API_URL` | No | Backend API base URL (e.g., `http://localhost:5000/api`); falls back to `/api` for Vite proxy |
+| `VITE_API_URL` | No | Backend API base URL (e.g., `http://localhost:5000/api`); development falls back to `/api` for Vite proxy, production defaults to the JobTrack Render API |
 
 ---
 
@@ -214,12 +214,12 @@ Never commit `.env` files. Copy the provided `.env.example` templates and replac
 1. Set the root directory to `backend`.
 2. Build command: `npm install`
 3. Start command: `npm start`
-4. Configure environment variables (`DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production`, `FRONTEND_URL=https://your-frontend-domain.com`).
+4. Configure environment variables (`DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `NODE_ENV=production`, `FRONTEND_URL=https://jobtrack-frontend-9l24.vercel.app`). Add `http://localhost:5173` comma-separated only if you also need local frontends to call the deployed backend.
 5. On first boot, `server.js` automatically runs `initDatabase()` to ensure `users` and `job_applications` tables exist, and exposes `/api/health` for health checks.
 
 ### 3. Frontend (Vercel, Netlify, or Cloudflare Pages)
 1. Set the root directory to `frontend`.
 2. Build command: `npm run build`
 3. Output directory: `dist`
-4. Set environment variable `VITE_API_URL=https://your-backend-domain.com/api`.
-5. Configure SPA fallback rewrites so all routes (`/login`, `/register`, `/dashboard`) serve `index.html`.
+4. Set environment variable `VITE_API_URL=https://jobtrack-te1f.onrender.com/api`.
+5. The included `vercel.json` rewrites SPA routes such as `/login`, `/register`, and `/dashboard` to `index.html`.

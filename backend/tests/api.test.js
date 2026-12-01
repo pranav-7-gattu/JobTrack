@@ -66,7 +66,8 @@ describe('JobTrack API Integration Tests', () => {
   before(async () => {
     process.env.JWT_SECRET = 'test_jwt_secret_key_for_jobtrack_integration_12345';
     process.env.JWT_EXPIRES_IN = '1h';
-    process.env.FRONTEND_URL = 'http://localhost:5173';
+    process.env.FRONTEND_URL =
+      'http://localhost:5173,https://jobtrack-frontend-9l24.vercel.app';
 
     const pool = createInMemoryPgPool();
     setPoolForTesting(pool);
@@ -100,6 +101,27 @@ describe('JobTrack API Integration Tests', () => {
     const res = await request('/api/health');
     assert.equal(res.status, 200);
     assert.equal(res.body.status, 'ok');
+  });
+
+  it('CORS allows configured frontend origins and rejects unknown origins', async () => {
+    const vercelOrigin = 'https://jobtrack-frontend-9l24.vercel.app';
+    const allowed = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: vercelOrigin },
+    });
+    assert.equal(allowed.headers.get('access-control-allow-origin'), vercelOrigin);
+
+    const localhost = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'http://localhost:5173' },
+    });
+    assert.equal(
+      localhost.headers.get('access-control-allow-origin'),
+      'http://localhost:5173'
+    );
+
+    const rejected = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'https://untrusted.example' },
+    });
+    assert.equal(rejected.headers.get('access-control-allow-origin'), null);
   });
 
   it('POST /api/auth/register validates input and creates User A', async () => {
